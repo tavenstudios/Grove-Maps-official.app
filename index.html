@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d0b">
+<title>GROVE MAPS</title>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{--bg:#080d0b;--panel:#111916;--panel2:#17221d;--line:#26352d;--text:#f2f7f3;--muted:#9aa99f;--green:#35d58a;--green2:#1aa96b;--danger:#ff7777;--shadow:0 16px 50px #0009}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.hidden{display:none!important}
+#map{position:absolute;inset:0;background:#101a16}
+.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{display:none}
+.top{position:absolute;z-index:5;top:env(safe-area-inset-top,12px);left:12px;right:12px;display:flex;gap:9px;align-items:center}
+.brand{width:45px;height:45px;flex:0 0 45px;border:1px solid #31523f;background:#0d1712eF;border-radius:16px;display:grid;place-items:center;box-shadow:var(--shadow)}
+.brand svg{width:26px;height:26px}
+.searchwrap{flex:1;min-width:0;background:#101a16f2;border:1px solid #34463b;border-radius:17px;height:49px;display:flex;align-items:center;padding:0 14px;gap:10px;box-shadow:var(--shadow)}
+.searchwrap svg{width:19px;color:var(--green);flex:none}.searchwrap input{background:transparent;border:0;outline:0;color:var(--text);width:100%;font-size:14px}.searchwrap input::placeholder{color:#9eaaa3}
+.round{width:44px;height:44px;flex:none;border-radius:15px;background:#101a16ed;border:1px solid #34463b;display:grid;place-items:center;box-shadow:var(--shadow)}
+.round svg{width:20px}
+.chips{position:absolute;z-index:4;top:72px;left:12px;right:12px;display:flex;gap:8px;overflow:auto;scrollbar-width:none;padding:2px 0 7px}.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:#101a16ee;border:1px solid #34463b;border-radius:99px;padding:10px 13px;font-size:12px;color:#e3ece6;box-shadow:0 5px 18px #0005}.chip.active{background:#153c2b;border-color:#268a5b;color:#a8ffd0}
+.fabstack{position:absolute;z-index:4;right:13px;bottom:250px;display:flex;flex-direction:column;gap:9px}
+.fab{width:45px;height:45px;border-radius:16px;background:#101a16ed;border:1px solid #34463b;display:grid;place-items:center;box-shadow:var(--shadow)}.fab svg{width:20px}
+.sheet{position:absolute;z-index:6;bottom:0;left:0;right:0;background:linear-gradient(180deg,#111a16f8,#0c130ffb);border:1px solid #2b3a31;border-bottom:0;border-radius:25px 25px 0 0;padding:10px 15px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -14px 45px #0007;max-height:54vh;overflow:auto}
+.handle{width:38px;height:4px;background:#526158;border-radius:9px;margin:0 auto 13px}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px}.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--green);font-weight:800}.sheet h2{font-size:19px;margin:4px 0 2px;letter-spacing:-.5px}.sub{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:10px;border:1px solid #285b40;background:#10291c;color:#9bf3bd;padding:7px 9px;border-radius:99px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.action{background:#17231d;border:1px solid #2d4035;border-radius:15px;padding:12px;text-align:left;display:flex;align-items:center;gap:10px}.action.primary{background:linear-gradient(135deg,#1d8757,#12623f);border-color:#35bd7c}.action .ico{width:35px;height:35px;border-radius:11px;background:#ffffff12;display:grid;place-items:center}.action svg{width:18px}.action b{font-size:12px;display:block}.action small{font-size:10px;color:#b5c5bb;display:block;margin-top:2px}
+.results{margin-top:12px;display:grid;gap:7px}.result{width:100%;text-align:left;background:#17211c;border:1px solid #2a3b31;border-radius:13px;padding:11px;display:flex;gap:10px;align-items:center}.result .pin{width:34px;height:34px;flex:none;border-radius:11px;background:#203d2d;display:grid;place-items:center;color:#8cf0b5}.result b{font-size:12px;display:block}.result small{font-size:10px;color:var(--muted);display:block;margin-top:3px}
+#toast{position:absolute;z-index:20;top:135px;left:50%;transform:translateX(-50%);background:#17251d;border:1px solid #3b6048;border-radius:13px;padding:10px 14px;font-size:12px;max-width:90%;box-shadow:var(--shadow);text-align:center}
+.modal{position:absolute;z-index:30;inset:0;background:#050907eF;display:flex;align-items:center;justify-content:center;padding:22px}.modalcard{width:min(420px,100%);background:linear-gradient(160deg,#17231c,#0c130f);border:1px solid #34483a;border-radius:27px;padding:25px;box-shadow:var(--shadow)}
+.logoBig{width:58px;height:58px;border-radius:19px;background:#143a28;border:1px solid #28794d;display:grid;place-items:center;margin-bottom:20px}.logoBig svg{width:32px}.modal h1{font-size:28px;letter-spacing:-1.2px;margin:0 0 7px}.modal p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 21px}
+.field{display:block;margin:13px 0}.field span{display:block;font-size:11px;color:#b6c5bc;margin:0 0 7px}.field input{width:100%;height:49px;border-radius:13px;border:1px solid #34483b;background:#0a120d;color:white;padding:0 14px;outline:none}.field input:focus{border-color:var(--green)}
+.cta{width:100%;height:49px;border-radius:14px;background:linear-gradient(135deg,#36d58a,#15965c);color:#052012;font-weight:850;margin-top:12px}
+.privacy{font-size:10px!important;color:#84948a!important;margin:13px 0 0!important}
+.successIcon{width:88px;height:88px;border-radius:50%;background:#103c27;border:1px solid #35d58a;display:grid;place-items:center;margin:10px auto 18px;animation:pop .55s cubic-bezier(.2,1.5,.5,1)}.successIcon svg{width:44px;stroke:#55e99e;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:55;stroke-dashoffset:55;animation:draw .65s .25s ease forwards}
+@keyframes pop{from{transform:scale(.35);opacity:0}to{transform:scale(1);opacity:1}}@keyframes draw{to{stroke-dashoffset:0}}
+.center{text-align:center}
+.paneltop{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}.close{background:#24332a;border-radius:10px;padding:8px 11px;font-size:11px}
+.routebar{display:flex;gap:7px;margin-top:12px}.routebar input{min-width:0;flex:1;background:#0a120e;border:1px solid #33463a;border-radius:12px;color:white;padding:11px;font-size:12px}.routebar button{background:#1c8758;border-radius:12px;padding:0 14px;font-weight:700;font-size:12px}
+.attribution{position:absolute;z-index:3;bottom:220px;left:9px;font-size:9px;color:#d3ddd6;background:#07100bbd;padding:4px 7px;border-radius:6px}
+.maplibregl-popup-content{background:#142019!important;color:#f2f7f3!important;border:1px solid #3b5947;border-radius:12px;padding:10px 13px;font:600 12px system-ui;box-shadow:0 10px 28px #0009}.maplibregl-popup-tip{border-top-color:#142019!important;border-bottom-color:#142019!important}.maplibregl-popup-close-button{color:#b9cabe!important;font-size:17px;padding:3px 7px}
+@media(min-width:700px){.sheet{left:18px;right:auto;bottom:18px;width:390px;border-radius:24px;border-bottom:1px solid #2b3a31;max-height:65vh}.fabstack{bottom:30px;right:22px}.attribution{bottom:22px}.top{max-width:650px}.chips{top:75px;max-width:650px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+ <div class="brand" aria-label="GROVE MAPS"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27V13M16 18C8 18 6 12 7 6c7 0 11 3 9 12ZM16 15C16 8 21 5 27 5c1 7-3 11-11 10Z" stroke="#54e69b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 27h12" stroke="#54e69b" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+ <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" placeholder="Search places, streets, cafés..." autocomplete="off"><button id="clearSearch" class="hidden" style="background:none;color:#9eb0a4">✕</button></div>
+ <button class="round" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1)"/></svg></button>
+</div>
+<div class="chips">
+ <button class="chip" data-cat="catering.restaurant">🍽 Restaurants</button><button class="chip" data-cat="catering.cafe">☕ Cafés</button><button class="chip" data-cat="accommodation.hotel">🏨 Hotels</button><button class="chip" data-cat="healthcare.hospital">✚ Hospitals</button><button class="chip" data-cat="commercial.supermarket">🛒 Shopping</button><button class="chip" data-cat="tourism.attraction">📍 Attractions</button>
+</div>
+<div class="fabstack">
+ <button class="fab" id="locateBtn" title="My location"><svg viewBox="0 0 24 24" fill="none" stroke="#66e9a4" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="8"/></svg></button>
+ <button class="fab" id="zoomIn" title="Zoom in">＋</button><button class="fab" id="zoomOut" title="Zoom out">－</button>
+</div>
+<div class="attribution">© OpenStreetMap contributors · MapLibre</div>
+<div class="sheet" id="sheet"><div class="handle"></div><div class="sheethead"><div><div class="eyebrow">YOUR WORLD, CONNECTED</div><h2 id="greeting">Explore nearby</h2><p class="sub" id="subtitle">Search anywhere in India and beyond.</p></div><span class="status">● MAP ONLINE</span></div>
+ <div class="actions"><button class="action primary" id="routeBtn"><span class="ico">➤</span><span><b>Plan a route</b><small>Get directions</small></span></button><button class="action" id="nearbyBtn"><span class="ico">⌖</span><span><b>Explore nearby</b><small>Find places around you</small></span></button></div>
+ <div id="routePanel" class="hidden"><div class="paneltop"><b style="font-size:13px">Plan your journey</b><button class="close" id="closeRoute">Close</button></div><div class="routebar"><input id="destination" placeholder="Where do you want to go?"><button id="goRoute">Go</button></div></div>
+ <div id="results" class="results"></div>
+</div>
+<div id="toast" class="hidden"></div>
+<div class="modal" id="welcome">
+ <div class="modalcard" id="welcomeForm"><div class="logoBig"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27V13M16 18C8 18 6 12 7 6c7 0 11 3 9 12ZM16 15C16 8 21 5 27 5c1 7-3 11-11 10Z" stroke="#54e69b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 27h12" stroke="#54e69b" stroke-width="2.2" stroke-linecap="round"/></svg></div><div class="eyebrow">WELCOME TO A BETTER WAY TO GO</div><h1>Find your way.<br><span style="color:var(--green)">Feel free.</span></h1><p>Meet GROVE MAPS — explore places, discover roads and plan your next journey.</p>
+ <label class="field"><span>Your name</span><input id="userName" maxlength="40" placeholder="Enter your name" autocomplete="name"></label>
+ <label class="field"><span>Phone number</span><input id="userPhone" type="tel" maxlength="16" placeholder="Enter phone number" autocomplete="tel"></label>
+ <button class="cta" id="continueBtn">Continue <span>→</span></button><p class="privacy">This demo keeps your name on this device only. Your phone number is not saved or verified. No OTP is sent.</p></div>
+ <div class="modalcard center hidden" id="welcomeDone"><div class="successIcon"><svg viewBox="0 0 48 48"><path d="m11 25 9 9L38 15"/></svg></div><div class="eyebrow">PROFILE READY</div><h1>You're all set!</h1><p id="doneText">Welcome to GROVE MAPS. Your next journey starts here.</p><button class="cta" id="startBtn">Explore GROVE MAPS →</button></div>
+</div>
+<div class="modal hidden" id="settingsModal"><div class="modalcard"><div class="paneltop"><div><div class="eyebrow">CONFIGURATION</div><h2 style="margin:4px 0">Map settings</h2></div><button class="close" id="closeSettings">Close</button></div><p>Add your Geoapify key here. It stays in this browser on this device.</p><label class="field"><span>Geoapify API key</span><input id="apiKeyInput" placeholder="Paste your API key" autocomplete="off" spellcheck="false"></label><button class="cta" id="saveKey">Save API key</button><p class="privacy">For a public app, restrict this key to your website domain in Geoapify. A browser key is visible to users; never use a secret server key here.</p></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let apiKey=localStorage.getItem('grove_geoapify_key')||'';
+let user=localStorage.getItem('grove_user_name')||'';
+let userLat=null,userLon=null,userMarker=null,routeStart=null,routeEnd=null,searchTimer=null;
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',center:[83.0,25.3],zoom:5.1,attributionControl:true});
+map.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:false}),'top-right');
+map.on('error',e=>{if(e.error)console.warn('Map error',e.error)});
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.add('hidden'),3000)}
+function needKey(){if(!apiKey){toast('Add your Geoapify API key in Settings first.');$('settingsModal').classList.remove('hidden');return false}return true}
+function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addMarker(lon,lat,label=''){const el=document.createElement('div');el.style.cssText='width:17px;height:17px;border-radius:50%;background:#38df91;border:4px solid #eafff3;box-shadow:0 0 0 7px #38df9140';const marker=new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(map);if(label)marker.setPopup(new maplibregl.Popup({offset:18}).setText(label)).togglePopup();return marker}
+function showResults(items){const box=$('results');box.innerHTML='';items.slice(0,8).forEach(f=>{const p=f.properties||f;const name=p.name||p.address_line1||p.formatted||'Unnamed place';const addr=p.formatted||p.address_line2||p.address_line1||'';const lon=p.lon??(f.geometry?.coordinates?.[0]),lat=p.lat??(f.geometry?.coordinates?.[1]);if(!Number.isFinite(Number(lon))||!Number.isFinite(Number(lat)))return;const b=document.createElement('button');b.className='result';b.innerHTML=`<span class="pin">⌖</span><span style="min-width:0"><b>${escapeHTML(name)}</b><small>${escapeHTML(addr)}</small></span>`;b.onclick=()=>{map.flyTo({center:[Number(lon),Number(lat)],zoom:16,duration:1000});addMarker(Number(lon),Number(lat),name);$('results').innerHTML='';$('sheet').scrollTop=0;routeEnd={lon:Number(lon),lat:Number(lat),name};};box.appendChild(b)})}
+async function searchPlaces(q){if(!needKey())return;try{const u=new URL('https://api.geoapify.com/v1/geocode/autocomplete');u.searchParams.set('text',q);u.searchParams.set('filter','countrycode:in');u.searchParams.set('limit','8');u.searchParams.set('apiKey',apiKey);const r=await fetch(u);if(!r.ok)throw Error('API response '+r.status);const d=await r.json();showResults(d.features||[]);if(!d.features?.length)toast('No matching places found. Try another search.')}catch(e){toast('Search failed. Check your API key and internet.');console.error(e)}}
+$('search').addEventListener('input',e=>{const q=e.target.value.trim();$('clearSearch').classList.toggle('hidden',!q);clearTimeout(searchTimer);if(q.length<3){$('results').innerHTML='';return}searchTimer=setTimeout(()=>searchPlaces(q),450)});
+$('clearSearch').onclick=()=>{$('search').value='';$('clearSearch').classList.add('hidden');$('results').innerHTML='';$('search').focus()};
+async function getLocation(fly=true){if(!navigator.geolocation){toast('GPS is not available in this browser.');return}toast('Finding your location…');navigator.geolocation.getCurrentPosition(pos=>{userLat=pos.coords.latitude;userLon=pos.coords.longitude;if(userMarker)userMarker.remove();userMarker=addMarker(userLon,userLat,'You are here');if(fly)map.flyTo({center:[userLon,userLat],zoom:16,duration:1100});toast('Your location is ready.')},err=>toast(err.code===1?'Please allow location permission.':'Could not get GPS. Try again.'),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})}
+$('locateBtn').onclick=()=>getLocation(true);$('zoomIn').onclick=()=>map.zoomIn();$('zoomOut').onclick=()=>map.zoomOut();
+async function nearby(category='catering.restaurant'){if(!needKey())return;if(userLat===null){await new Promise(resolve=>navigator.geolocation.getCurrentPosition(p=>{userLat=p.coords.latitude;userLon=p.coords.longitude;resolve()},()=>resolve(),{enableHighAccuracy:true,timeout:10000}));}if(userLat===null){toast('Enable GPS to explore nearby places.');return}try{const u=new URL('https://api.geoapify.com/v2/places');u.searchParams.set('categories',category);u.searchParams.set('filter',`circle:${userLon},${userLat},5000`);u.searchParams.set('bias',`proximity:${userLon},${userLat}`);u.searchParams.set('limit','20');u.searchParams.set('apiKey',apiKey);const r=await fetch(u);if(!r.ok)throw Error('API response '+r.status);const d=await r.json();showResults(d.features||[]);toast(`${d.features?.length||0} nearby places found.`)}catch(e){toast('Nearby search failed. Check your API key.');console.error(e)}}
+$('nearbyBtn').onclick=()=>nearby();
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');nearby(b.dataset.cat)});
+$('routeBtn').onclick=()=>{$('routePanel').classList.toggle('hidden');$('destination').focus()};
+$('closeRoute').onclick=()=>$('routePanel').classList.add('hidden');
+async function routeToDestination(){if(!needKey())return;if(userLat===null){await new Promise(resolve=>navigator.geolocation.getCurrentPosition(p=>{userLat=p.coords.latitude;userLon=p.coords.longitude;resolve()},()=>resolve(),{enableHighAccuracy:true,timeout:10000}));}if(userLat===null){toast('Allow GPS first to plan a route.');return}const dest=$('destination').value.trim();if(!dest){toast('Enter a destination first.');return}try{const g=new URL('https://api.geoapify.com/v1/geocode/search');g.searchParams.set('text',dest);g.searchParams.set('filter','countrycode:in');g.searchParams.set('limit','1');g.searchParams.set('apiKey',apiKey);const gr=await fetch(g);if(!gr.ok)throw Error('Geocoding failed');const gd=await gr.json();const f=gd.features?.[0];if(!f)throw Error('Destination not found');const [lon,lat]=f.geometry.coordinates;const rurl=new URL('https://api.geoapify.com/v1/routing');rurl.searchParams.set('waypoints',`${userLat},${userLon}|${lat},${lon}`);rurl.searchParams.set('mode','drive');rurl.searchParams.set('apiKey',apiKey);const rr=await fetch(rurl);if(!rr.ok)throw Error('Routing failed');const rd=await rr.json();const geom=rd.features?.[0]?.geometry;if(!geom)throw Error('No route available');if(map.getLayer('grove-route'))map.removeLayer('grove-route');if(map.getSource('grove-route'))map.removeSource('grove-route');map.addSource('grove-route',{type:'geojson',data:{type:'Feature',geometry:geom,properties:{}}});map.addLayer({id:'grove-route',type:'line',source:'grove-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#36dc91','line-width':5,'line-opacity':.95}});const coords=geom.type==='LineString'?geom.coordinates:geom.coordinates[0];const bounds=coords.reduce((b,c)=>b.extend(c),new maplibregl.LngLatBounds(coords[0],coords[0]));map.fitBounds(bounds,{padding:70,duration:900});const props=rd.features[0].properties||{};const km=((props.distance||0)/1000).toFixed(1);const mins=Math.round((props.time||0)/60);showResults([{properties:{name:'Route ready',formatted:`${km} km · about ${mins} min · driving`,lon,lat}}]);toast('Route calculated. Follow the highlighted line.')}catch(e){toast(e.message||'Could not calculate route.');console.error('GROVE route error:',e)}}
+$('goRoute').onclick=routeToDestination;$('destination').addEventListener('keydown',e=>{if(e.key==='Enter')routeToDestination()});
+$('settingsBtn').onclick=()=>{$('apiKeyInput').value=apiKey;$('settingsModal').classList.remove('hidden')};$('closeSettings').onclick=()=>$('settingsModal').classList.add('hidden');$('saveKey').onclick=()=>{const k=$('apiKeyInput').value.trim();if(!k){toast('Paste your API key first.');return}apiKey=k;localStorage.setItem('grove_geoapify_key',k);$('settingsModal').classList.add('hidden');toast('Geoapify key saved on this device.')};
+$('continueBtn').onclick=()=>{const n=$('userName').value.trim(),p=$('userPhone').value.trim();if(n.length<2){toast('Please enter your name.');return}if(p.replace(/\D/g,'').length<7){toast('Please enter a valid phone number.');return}user=n;localStorage.setItem('grove_user_name',user);$('doneText').textContent=`Welcome, ${user}. Your next journey starts here.`;$('welcomeForm').classList.add('hidden');$('welcomeDone').classList.remove('hidden')};
+$('startBtn').onclick=()=>{$('welcome').classList.add('hidden');$('greeting').textContent=user?`Hello, ${user.split(' ')[0]}`:'Explore nearby';getLocation(false)};
+if(user){$('welcome').classList.add('hidden');$('greeting').textContent=`Hello, ${user.split(' ')[0]}`;}
+map.on('load',()=>{console.log('GROVE MAPS ready')});
+</script>
+</body>
+</html>
